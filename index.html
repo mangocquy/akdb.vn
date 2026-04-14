@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKDB - Thiết kế & Xây dựng Trọn gói</title>
+    <!-- Sử dụng Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cấu hình màu tùy chỉnh cho Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#d34e24', // Màu vàng đỏ (cam gạch) trích xuất từ logo
+                        secondary: '#a63917', // Màu vàng đỏ đậm dùng cho hover
+                        accent: '#f59e0b', // Vàng
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Thêm hiệu ứng chuyển đổi mượt mà */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Đảm bảo hình ảnh không bị méo */
+        img {
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-white shadow-sm sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo & Slogan -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer py-2" onclick="navigateTo('index')">
+                    <!-- Đã đổi tên thành logo.jpg và thêm fallback hiển thị chữ nếu lỗi ảnh -->
+                    <img src="logo.jpg" alt="AK Architecture Logo" class="h-12 w-auto object-contain mix-blend-multiply" onerror="this.outerHTML='<span class=\'text-3xl font-heading font-bold text-gray-900 tracking-widest uppercase\'>AK<span class=\'text-primary\'>.</span></span>'">
+                    
+                    <!-- Dòng Slogan bên phải Logo -->
+                    <span class="ml-3 pl-3 border-l-2 border-gray-200 text-sm font-semibold text-gray-500 hidden sm:block uppercase tracking-wider">
+                        Build Your Dream Home
+                    </span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="navigateTo('index')" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-target="index">Trang chủ</button>
+                    <button onclick="navigateTo('portfolio')" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-target="portfolio">Dự án</button>
+                    <button onclick="navigateTo('services')" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-target="services">Dịch vụ</button>
+                    <button onclick="navigateTo('contact')" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-target="contact">Giới thiệu</button>
+                    <button onclick="navigateTo('about')" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-target="about">Liên hệ</button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-gray-900 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="navigateTo('index'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">Trang chủ</button>
+                <button onclick="navigateTo('portfolio'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">Dự án</button>
+                <button onclick="navigateTo('services'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">Dịch vụ</button>
+                <button onclick="navigateTo('contact'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">Liên hệ</button>
+                <button onclick="navigateTo('about'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-primary">Giới thiệu</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow">
+
+        <!-- ==========================================
+             1. TRANG CHỦ (index.html)
+        =========================================== -->
+        <section id="index" class="page-section fade-in hidden">
+            <!-- Hero Section -->
+            <div class="relative bg-white overflow-hidden">
+                <div class="max-w-7xl mx-auto">
+                    <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32 pt-10 sm:pt-16 lg:pt-20">
+                        <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                            <div class="sm:text-center lg:text-left">
+                                <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                                    <span class="block xl:inline">Kiến tạo công trình</span>
+                                    <span class="block text-primary">bền vững với thời gian</span>
+                                </h1>
+                                <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                                    AK Design and Build là đơn vị thiết kế kiến trúc và thi công xây dựng hàng đầu. Chúng tôi cam kết mang đến những không gian sống và làm việc an toàn, thẩm mỹ và tối ưu công năng nhất.
+                                </p>
+                                <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                                    <div class="rounded-md shadow">
+                                        <button onclick="navigateTo('portfolio')" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-secondary md:py-4 md:text-lg transition-colors">
+                                            Xem Công Trình
+                                        </button>
+                                    </div>
+                                    <div class="mt-3 sm:mt-0 sm:ml-3">
+                                        <button onclick="navigateTo('contact')" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-indigo-100 hover:bg-indigo-200 md:py-4 md:text-lg transition-colors">
+                                            Nhận Báo Giá
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+                <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+                    <img class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=2850&q=80" alt="Thi công xây dựng công trình" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22800%22%20height%3D%22400%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22800%22%20height%3D%22400%22%20fill%3D%22%23eee%22%20%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22200%22%20fill%3D%22%23aaa%22%20font-family%3D%22sans-serif%22%20font-size%3D%2230%22%20text-anchor%3D%22middle%22%3EHình%20ảnh%20minh%20họa%3C%2Ftext%3E%3C%2Fsvg%3E'">
+                </div>
+            </div>
+
+            <!-- Dịch vụ nổi bật (Highlight Services) -->
+            <div class="py-16 bg-gray-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h2 class="text-base font-semibold text-primary tracking-wide uppercase">Năng lực cốt lõi</h2>
+                        <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">Giải pháp xây dựng toàn diện</p>
+                    </div>
+                    <div class="mt-10">
+                        <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
+                            <!-- Card 1 -->
+                            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white mb-4">
+                                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                </div>
+                                <h3 class="text-lg font-medium text-gray-900">Thiết kế Kiến trúc</h3>
+                                <p class="mt-2 text-base text-gray-500">Sáng tạo không gian hoàn mỹ, tối ưu công năng, phù hợp với phong thủy và cảnh quan xung quanh.</p>
+                            </div>
+                            <!-- Card 2 -->
+                            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white mb-4">
+                                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                </div>
+                                <h3 class="text-lg font-medium text-gray-900">Thi công Xây dựng</h3>
+                                <p class="mt-2 text-base text-gray-500">Triển khai thi công chuyên nghiệp, đảm bảo an toàn, đúng tiến độ và sử dụng vật liệu đạt chuẩn cao.</p>
+                            </div>
+                            <!-- Card 3 -->
+                            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-md bg-primary text-white mb-4">
+                                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                                </div>
+                                <h3 class="text-lg font-medium text-gray-900">Hoàn thiện Nội thất</h3>
+                                <p class="mt-2 text-base text-gray-500">Thi công hoàn thiện nội thất đồng bộ, sắc nét, mang lại trải nghiệm sống tiện nghi và đẳng cấp.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. TRANG GIỚI THIỆU (about.html)
+        =========================================== -->
+        <section id="about" class="page-section fade-in hidden">
+            <div class="bg-white py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="lg:grid lg:grid-cols-2 lg:gap-8 items-center">
+                        <div>
+                            <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Về AK Design and Build Construction</h2>
+                            <p class="mt-4 text-lg text-gray-500">
+                                Thành lập từ năm 2019, AKDB là tập hợp của đội ngũ kiến trúc sư, kỹ sư kết cấu và những người thợ lành nghề giàu kinh nghiệm. Chúng tôi coi mỗi công trình là một tác phẩm, đòi hỏi sự chính xác tuyệt đối từ khâu thiết kế mặt bằng đến khi hoàn thiện thực tế.
+                            </p>
+                            <p class="mt-4 text-lg text-gray-500">
+                                Hơn 500+ dự án từ nhà phố, biệt thự, đến các tòa nhà văn phòng, nhà xưởng đã được chúng tôi kiến tạo trên khắp cả nước, minh chứng cho uy tín và chất lượng của AKDB.
+                            </p>
+                            
+                            <div class="mt-8">
+                                <h3 class="text-xl font-bold text-gray-900">Giá trị cốt lõi</h3>
+                                <ul class="mt-4 space-y-3">
+                                    <li class="flex items-start">
+                                        <span class="flex-shrink-0 h-6 w-6 text-green-500">✓</span>
+                                        <span class="ml-3 text-gray-600"><strong>An toàn & Bền vững:</strong> Đặt tiêu chuẩn kỹ thuật kết cấu lên hàng đầu.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="flex-shrink-0 h-6 w-6 text-green-500">✓</span>
+                                        <span class="ml-3 text-gray-600"><strong>Minh bạch:</strong> Báo giá bóc tách chi tiết, không phát sinh chi phí ẩn.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="flex-shrink-0 h-6 w-6 text-green-500">✓</span>
+                                        <span class="ml-3 text-gray-600"><strong>Đúng tiến độ:</strong> Quản lý dự án chuyên nghiệp, bàn giao nhà đúng hẹn.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-10 lg:mt-0">
+                            <img class="rounded-lg shadow-xl object-cover w-full h-[400px]" src="https://images.unsplash.com/photo-1531834685032-c34bf0d84c77?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Kỹ sư AKDB tại công trường">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. TRANG DỊCH VỤ (services.html)
+        =========================================== -->
+        <section id="services" class="page-section fade-in hidden">
+            <div class="bg-gray-50 py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Dịch vụ của chúng tôi</h2>
+                        <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">Cung cấp các giải pháp xây dựng "chìa khóa trao tay" cho mọi loại hình công trình.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Service Item -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">1. Thiết kế Kiến trúc & Nội thất</h3>
+                            <p class="text-gray-600 mb-4">Lên phương án thiết kế mặt bằng công năng, phối cảnh 3D kiến trúc và nội thất, lập hồ sơ kỹ thuật thi công chi tiết, hỗ trợ xin giấy phép xây dựng.</p>
+                            <ul class="text-sm text-gray-500 list-disc list-inside">
+                                <li>Thiết kế Biệt thự, Nhà phố</li>
+                                <li>Thiết kế Tòa nhà văn phòng, Khách sạn</li>
+                                <li>Thiết kế Nội thất các không gian</li>
+                            </ul>
+                        </div>
+
+                        <!-- Service Item -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">2. Thi công Xây dựng Phần thô</h3>
+                            <p class="text-gray-600 mb-4">Cung cấp nhân công và vật tư phần thô, thi công móng, cột, dầm, sàn, xây tường, đổ mái đảm bảo kết cấu vững chắc, chuẩn bản vẽ kỹ thuật.</p>
+                            <ul class="text-sm text-gray-500 list-disc list-inside">
+                                <li>Khảo sát trắc địa, ép cọc móng</li>
+                                <li>Thi công kết cấu bê tông cốt thép</li>
+                                <li>Lắp đặt hệ thống M&E cơ bản ngầm</li>
+                            </ul>
+                        </div>
+
+                        <!-- Service Item -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">3. Thi công Hoàn thiện Trọn gói</h3>
+                            <p class="text-gray-600 mb-4">Gói dịch vụ toàn diện từ lúc nhận mặt bằng trống đến khi bàn giao nhà hoàn thiện, bao gồm trát, ốp lát, sơn bả, thạch cao và trang thiết bị nội thất.</p>
+                            <ul class="text-sm text-gray-500 list-disc list-inside">
+                                <li>Thi công trần thạch cao, sơn nước, ốp lát</li>
+                                <li>Lắp đặt thiết bị vệ sinh, đèn chiếu sáng</li>
+                                <li>Sản xuất và lắp đặt đồ gỗ nội thất</li>
+                            </ul>
+                        </div>
+
+                        <!-- Service Item -->
+                        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">4. Sửa chữa & Cải tạo Công trình</h3>
+                            <p class="text-gray-600 mb-4">Khảo sát đánh giá hiện trạng, gia cố kết cấu và thiết kế phương án cải tạo để thay đổi diện mạo mới cho các công trình cũ, đã xuống cấp.</p>
+                            <ul class="text-sm text-gray-500 list-disc list-inside">
+                                <li>Cải tạo nhà phố, cơi nới nâng tầng</li>
+                                <li>Sửa chữa, chia lại mặt bằng văn phòng</li>
+                                <li>Xử lý chống thấm, chống nứt triệt để</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. TRANG DỰ ÁN (portfolio.html)
+        =========================================== -->
+        <section id="portfolio" class="page-section fade-in hidden">
+            <div class="bg-white py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Công trình Tiêu biểu</h2>
+                        <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">Những công trình kiên cố và thẩm mỹ chúng tôi tự hào đã thực hiện.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-12">
+                        <!-- Dự án 1 -->
+                        <div class="group cursor-pointer" onclick="navigateTo('du-an-1')">
+                            <div class="relative rounded-2xl overflow-hidden shadow-xl aspect-video">
+                                <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Green Villa" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8 opacity-90">
+                                    <p class="text-primary font-bold uppercase text-xs tracking-widest mb-2">Biệt thự ven sông</p>
+                                    <h4 class="text-white text-3xl font-bold uppercase tracking-tight">The Green Villa</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Dự án 2 -->
+                        <div class="group cursor-pointer" onclick="navigateTo('du-an-2')">
+                            <div class="relative rounded-2xl overflow-hidden shadow-xl aspect-video">
+                                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Luxury Sky" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8 opacity-90">
+                                    <p class="text-primary font-bold uppercase text-xs tracking-widest mb-2">Penthouse</p>
+                                    <h4 class="text-white text-3xl font-bold uppercase tracking-tight">Luxury Skyline</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Dự án 3 -->
+                        <div class="group cursor-pointer" onclick="navigateTo('du-an-3')">
+                            <div class="relative rounded-2xl overflow-hidden shadow-xl aspect-video">
+                                <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Neo Classic" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8 opacity-90">
+                                    <p class="text-primary font-bold uppercase text-xs tracking-widest mb-2">Nhà phố</p>
+                                    <h4 class="text-white text-3xl font-bold uppercase tracking-tight">Neo Classic House</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Dự án 4 -->
+                        <div class="group cursor-pointer" onclick="navigateTo('du-an-4')">
+                            <div class="relative rounded-2xl overflow-hidden shadow-xl aspect-video">
+                                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Tech Tower" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8 opacity-90">
+                                    <p class="text-primary font-bold uppercase text-xs tracking-widest mb-2">Văn phòng</p>
+                                    <h4 class="text-white text-3xl font-bold uppercase tracking-tight">AKDB Tech Tower</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4.1 TRANG CHI TIẾT DỰ ÁN 1 (du-an-1.html)
+        =========================================== -->
+        <section id="du-an-1" class="page-section fade-in hidden">
+            <div class="bg-gray-50 py-12">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Nút Quay lại -->
+                    <button onclick="navigateTo('portfolio')" class="mb-6 flex items-center text-primary hover:text-secondary font-medium">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Quay lại danh sách công trình
+                    </button>
+
+                    <h1 class="text-4xl font-extrabold text-gray-900 mb-4">The Green Villa</h1>
+                    <div class="flex flex-wrap gap-2 mb-8">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full">Biệt thự Đơn lập</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Chìa khóa trao tay</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Quy mô: 3 Tầng - 350m2</span>
+                    </div>
+
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="The Green Villa Showcase" class="w-full rounded-xl shadow-lg mb-10 h-[500px] object-cover">
+
+                    <div class="prose prose-lg max-w-none text-gray-700">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Tổng quan dự án</h2>
+                        <p class="mb-6">The Green Villa là một dự án biệt thự sinh thái nằm ở vùng ngoại ô yên tĩnh. Chủ đầu tư mong muốn một không gian sống hòa mình vào thiên nhiên, tối ưu ánh sáng tự nhiên và thông gió, đồng thời đảm bảo kết cấu vững chắc trước thời tiết khắc nghiệt.</p>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Giải pháp của AKDB Construction</h2>
+                        <p class="mb-4">Đội ngũ Kỹ sư và Kiến trúc sư đã phối hợp chặt chẽ triển khai dự án từ khâu khảo sát địa chất, thiết kế kiến trúc theo phong cách nhiệt đới hiện đại (Tropical Modern) cho đến công tác thi công hoàn thiện chi tiết.</p>
+                        <ul class="list-disc list-inside mb-6 space-y-2">
+                            <li>Thi công móng cọc nhồi kiên cố trên nền đất yếu ven sông.</li>
+                            <li>Sử dụng gạch không nung và bê tông nhẹ cách nhiệt, thân thiện với môi trường.</li>
+                            <li>Thiết kế hệ mái chống nóng đa lớp và tích hợp hệ thống thu thập năng lượng mặt trời.</li>
+                        </ul>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Thông tin thi công</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-4">
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">08</span>
+                                <span class="text-sm text-gray-500">Tháng thi công trọn gói</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">100%</span>
+                                <span class="text-sm text-gray-500">Đạt chuẩn An toàn LĐ</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">350m²</span>
+                                <span class="text-sm text-gray-500">Tổng diện tích xây dựng</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+		
+		      <!-- ==========================================
+             4.2 TRANG CHI TIẾT DỰ ÁN 2 (du-an-2.html)
+        =========================================== -->
+        <section id="du-an-2" class="page-section fade-in hidden">
+            <div class="bg-gray-50 py-12">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Nút Quay lại -->
+                    <button onclick="navigateTo('portfolio')" class="mb-6 flex items-center text-primary hover:text-secondary font-medium">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Quay lại danh sách công trình
+                    </button>
+
+                    <h1 class="text-4xl font-extrabold text-gray-900 mb-4">LUXURY SKYLINE</h1>
+                    <div class="flex flex-wrap gap-2 mb-8">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full">Biệt thự Đơn lập</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Chìa khóa trao tay</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Quy mô: 2 Tầng - 250m2</span>
+                    </div>
+
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="The Green Villa Showcase" class="w-full rounded-xl shadow-lg mb-10 h-[500px] object-cover">
+
+                    <div class="prose prose-lg max-w-none text-gray-700">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Tổng quan dự án</h2>
+                        <p class="mb-6">AAAAAAAAAAAAAAAAAAAAAAA là một dự án biệt thự sinh thái nằm ở vùng ngoại ô yên tĩnh. Chủ đầu tư mong muốn một không gian sống hòa mình vào thiên nhiên, tối ưu ánh sáng tự nhiên và thông gió, đồng thời đảm bảo kết cấu vững chắc trước thời tiết khắc nghiệt.</p>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Giải pháp của AKDB Construction</h2>
+                        <p class="mb-4">Đội ngũ Kỹ sư và Kiến trúc sư đã phối hợp chặt chẽ triển khai dự án từ khâu khảo sát địa chất, thiết kế kiến trúc theo phong cách nhiệt đới hiện đại (Tropical Modern) cho đến công tác thi công hoàn thiện chi tiết.</p>
+                        <ul class="list-disc list-inside mb-6 space-y-2">
+                            <li>Thi công móng cọc nhồi kiên cố trên nền đất yếu ven sông.</li>
+                            <li>Sử dụng gạch không nung và bê tông nhẹ cách nhiệt, thân thiện với môi trường.</li>
+                            <li>Thiết kế hệ mái chống nóng đa lớp và tích hợp hệ thống thu thập năng lượng mặt trời.</li>
+                        </ul>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Thông tin thi công</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-4">
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">08</span>
+                                <span class="text-sm text-gray-500">Tháng thi công trọn gói</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">100%</span>
+                                <span class="text-sm text-gray-500">Đạt chuẩn An toàn LĐ</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">250m²</span>
+                                <span class="text-sm text-gray-500">Tổng diện tích xây dựng</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+      <!-- ==========================================
+             4.3 TRANG CHI TIẾT DỰ ÁN 3 (du-an-3.html)
+        =========================================== -->
+        <section id="du-an-3" class="page-section fade-in hidden">
+            <div class="bg-gray-50 py-12">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Nút Quay lại -->
+                    <button onclick="navigateTo('portfolio')" class="mb-6 flex items-center text-primary hover:text-secondary font-medium">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Quay lại danh sách công trình
+                    </button>
+
+                    <h1 class="text-4xl font-extrabold text-gray-900 mb-4">NEO CLASSIC HOUSE</h1>
+                    <div class="flex flex-wrap gap-2 mb-8">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full">Biệt thự Đơn lập</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Chìa khóa trao tay</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Quy mô: 2 Tầng - 350m2</span>
+                    </div>
+
+                    <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="The Green Villa Showcase" class="w-full rounded-xl shadow-lg mb-10 h-[500px] object-cover">
+
+                    <div class="prose prose-lg max-w-none text-gray-700">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Tổng quan dự án</h2>
+                        <p class="mb-6">The Green Villa là một dự án biệt thự sinh thái nằm ở vùng ngoại ô yên tĩnh. Chủ đầu tư mong muốn một không gian sống hòa mình vào thiên nhiên, tối ưu ánh sáng tự nhiên và thông gió, đồng thời đảm bảo kết cấu vững chắc trước thời tiết khắc nghiệt.</p>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Giải pháp của AKDB Construction</h2>
+                        <p class="mb-4">Đội ngũ Kỹ sư và Kiến trúc sư đã phối hợp chặt chẽ triển khai dự án từ khâu khảo sát địa chất, thiết kế kiến trúc theo phong cách nhiệt đới hiện đại (Tropical Modern) cho đến công tác thi công hoàn thiện chi tiết.</p>
+                        <ul class="list-disc list-inside mb-6 space-y-2">
+                            <li>Thi công móng cọc nhồi kiên cố trên nền đất yếu ven sông.</li>
+                            <li>Sử dụng gạch không nung và bê tông nhẹ cách nhiệt, thân thiện với môi trường.</li>
+                            <li>Thiết kế hệ mái chống nóng đa lớp và tích hợp hệ thống thu thập năng lượng mặt trời.</li>
+                        </ul>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Thông tin thi công</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-4">
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">08</span>
+                                <span class="text-sm text-gray-500">Tháng thi công trọn gói</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">100%</span>
+                                <span class="text-sm text-gray-500">Đạt chuẩn An toàn LĐ</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">350m²</span>
+                                <span class="text-sm text-gray-500">Tổng diện tích xây dựng</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ==========================================
+             4.4 TRANG CHI TIẾT DỰ ÁN 4 (du-an-4.html)
+        =========================================== -->
+        <section id="du-an-4" class="page-section fade-in hidden">
+            <div class="bg-gray-50 py-12">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Nút Quay lại -->
+                    <button onclick="navigateTo('portfolio')" class="mb-6 flex items-center text-primary hover:text-secondary font-medium">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Quay lại danh sách công trình
+                    </button>
+
+                    <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Tech Tower Office</h1>
+                    <div class="flex flex-wrap gap-2 mb-8">
+                        <span class="px-3 py-1 bg-green-100 text-green-800 text-sm font-semibold rounded-full">Tòa nhà Văn phòng</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Thi công kết cấu & Hoàn thiện</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Quy mô: 12 Tầng, 2 Hầm</span>
+                    </div>
+
+                    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="Tech Tower Office" class="w-full rounded-xl shadow-lg mb-10 h-[500px] object-cover">
+
+                    <div class="prose prose-lg max-w-none text-gray-700">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Tổng quan dự án</h2>
+                        <p class="mb-6">Tech Tower là tổ hợp văn phòng cho thuê tiêu chuẩn hạng B+ tọa lạc tại trung tâm thành phố. Đặc thù vị trí đông đúc đòi hỏi yêu cầu kỹ thuật thi công móng hầm phức tạp, tổ chức mặt bằng thi công chật hẹp và các tiêu chuẩn an toàn PCCC khắt khe.</p>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Giải pháp thi công của AKDB</h2>
+                        <p class="mb-4">Chúng tôi đã áp dụng các công nghệ thi công tiên tiến như cốp pha nhôm và bê tông khối lượng lớn để đẩy nhanh tiến độ vượt mức cam kết ban đầu.</p>
+                        <ul class="list-disc list-inside mb-6 space-y-2">
+                            <li>Thi công 2 tầng hầm sâu bằng công nghệ Semi-Topdown để chống sạt lở các công trình lân cận.</li>
+                            <li>Lắp đặt hệ vách kính hộp mặt dựng (Curtain Wall) cách âm, cản tia UV toàn bộ mặt tiền.</li>
+                            <li>Thi công và nghiệm thu hệ thống Cơ điện (MEP), phòng cháy chữa cháy đạt tiêu chuẩn cấp nhà nước.</li>
+                        </ul>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Đánh giá từ chủ đầu tư</h2>
+                        <blockquote class="border-l-4 border-primary pl-4 italic text-gray-600 bg-white p-4 rounded-r-lg shadow-sm">
+                            "Nhà thầu AK Design and Build đã thể hiện năng lực thi công vượt trội, giữ công trường luôn gọn gàng và tổ chức cực kỳ chuyên nghiệp. Công trình hoàn thành trước tiến độ 1 tháng với chất lượng bê tông, bề mặt hoàn thiện rất sắc nét giúp chúng tôi nhanh chóng đưa vào khai thác thương mại." <br>
+                            <span class="font-bold mt-2 block text-gray-900">- Trưởng ban Quản lý dự án Tech Tower</span>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </section>
+		<!-- ==========================================
+             4.5 TRANG CHI TIẾT DỰ ÁN 5 (du-an-5.html)
+        =========================================== -->
+        <section id="du-an-3" class="page-section fade-in hidden">
+            <div class="bg-gray-50 py-12">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Nút Quay lại -->
+                    <button onclick="navigateTo('portfolio')" class="mb-6 flex items-center text-primary hover:text-secondary font-medium">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Quay lại danh sách công trình
+                    </button>
+
+                    <h1 class="text-4xl font-extrabold text-gray-900 mb-4">The Green Villa</h1>
+                    <div class="flex flex-wrap gap-2 mb-8">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-semibold rounded-full">Biệt thự Đơn lập</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Chìa khóa trao tay</span>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-800 text-sm font-semibold rounded-full">Quy mô: 3 Tầng - 350m2</span>
+                    </div>
+
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" alt="The Green Villa Showcase" class="w-full rounded-xl shadow-lg mb-10 h-[500px] object-cover">
+
+                    <div class="prose prose-lg max-w-none text-gray-700">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Tổng quan dự án</h2>
+                        <p class="mb-6">The Green Villa là một dự án biệt thự sinh thái nằm ở vùng ngoại ô yên tĩnh. Chủ đầu tư mong muốn một không gian sống hòa mình vào thiên nhiên, tối ưu ánh sáng tự nhiên và thông gió, đồng thời đảm bảo kết cấu vững chắc trước thời tiết khắc nghiệt.</p>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Giải pháp của AKDB Construction</h2>
+                        <p class="mb-4">Đội ngũ Kỹ sư và Kiến trúc sư đã phối hợp chặt chẽ triển khai dự án từ khâu khảo sát địa chất, thiết kế kiến trúc theo phong cách nhiệt đới hiện đại (Tropical Modern) cho đến công tác thi công hoàn thiện chi tiết.</p>
+                        <ul class="list-disc list-inside mb-6 space-y-2">
+                            <li>Thi công móng cọc nhồi kiên cố trên nền đất yếu ven sông.</li>
+                            <li>Sử dụng gạch không nung và bê tông nhẹ cách nhiệt, thân thiện với môi trường.</li>
+                            <li>Thiết kế hệ mái chống nóng đa lớp và tích hợp hệ thống thu thập năng lượng mặt trời.</li>
+                        </ul>
+
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Thông tin thi công</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-4">
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">08</span>
+                                <span class="text-sm text-gray-500">Tháng thi công trọn gói</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">100%</span>
+                                <span class="text-sm text-gray-500">Đạt chuẩn An toàn LĐ</span>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
+                                <span class="block text-3xl font-black text-primary mb-2">350m²</span>
+                                <span class="text-sm text-gray-500">Tổng diện tích xây dựng</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ==========================================
+             5. TRANG LIÊN HỆ (contact.html)
+        =========================================== -->
+              <section id="contact" class="page-section fade-in hidden">
+            <div class="bg-white py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl font-extrabold text-gray-900 uppercase">Liên hệ tư vấn</h2>
+                        <div class="w-16 h-1 bg-primary mx-auto mt-4"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                        <!-- Info -->
+                        <div class="space-y-8">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-4 uppercase">Thông tin văn phòng</h3>
+                                <div class="space-y-4">
+                                    <div class="flex items-start">
+                                        <div class="mt-1 mr-4 bg-orange-100 p-2 rounded-lg text-primary">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                                        </div>
+                                        <p class="text-gray-600">Đặng Vũ Hỷ, Phường Việt Hưng, Long Biên, Hà Nội</p>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <div class="mt-1 mr-4 bg-orange-100 p-2 rounded-lg text-primary">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                        </div>
+                                        <p class="text-gray-600">09689 24241 (Zalo/Hotline)</p>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <div class="mt-1 mr-4 bg-orange-100 p-2 rounded-lg text-primary">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                        </div>
+                                        <p class="text-gray-600">tuvan-akdb@gmail.com</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rounded-2xl overflow-hidden border-2 border-gray-100 shadow-lg h-80">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m17!1m11!1m3!1d239.72324623097666!2d105.89671654260022!3d21.069668146617175!2m2!1f324.0387604955491!2f7.168688989286636!3m2!1i1024!2i768!4f35!3m3!1m2!1s0x3135a9bfefb004dd%3A0x4f7c7e66230f3569!2zxJDhurduZyBWxakgSOG7tw!5e1!3m2!1sen!2s!4v1776141796893!5m2!1sen!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                            </div>
+                        </div>
+                        <!-- Form gửi thông tin -->
+                        <div class="bg-gray-50 p-8 rounded-3xl shadow-sm border border-gray-100">
+                            <!-- Link nút gửi thông tin về email mangocquy@gmail.com -->
+                            <form action="https://formsubmit.co/mangocquy@gmail.com" method="POST">
+                                <!-- Chống spam (Honeypot) -->
+                                <input type="text" name="_honey" style="display:none">
+                                <!-- Tắt Captcha cho nhanh (Tùy chọn) -->
+                                <input type="hidden" name="_captcha" value="false">
+                                <!-- Trang chuyển hướng sau khi gửi thành công -->
+                                <input type="hidden" name="_next" value="https://akdb.vn">
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Họ tên</label>
+                                        <input type="text" name="Họ tên" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-primary focus:border-primary outline-none" placeholder="Nguyễn Văn A">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Số điện thoại</label>
+                                        <input type="tel" name="Số điện thoại" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-primary focus:border-primary outline-none" placeholder="09xx xxx xxx">
+                                    </div>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Dịch vụ quan tâm</label>
+                                    <select name="Dịch vụ" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-primary focus:border-primary outline-none bg-white">
+                                        <option value="Thiết kế Kiến trúc / Nội thất">Thiết kế Kiến trúc / Nội thất</option>
+                                        <option value="Xây nhà trọn gói">Xây nhà trọn gói</option>
+                                        <option value="Cải tạo & Sửa chữa">Cải tạo & Sửa chữa</option>
+                                    </select>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block text-sm font-bold text-gray-700 mb-2 uppercase">Ghi chú</label>
+                                    <textarea name="Ghi chú" rows="4" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-primary focus:border-primary outline-none" placeholder="Diện tích đất, phong cách mong muốn..."></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-bold py-4 rounded-xl shadow-lg transition-all uppercase tracking-widest">
+                                    Gửi yêu cầu tư vấn
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 text-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+		    <!-- Grid được chia thành 5 cột cho màn hình desktop (lg:grid-cols-5) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-12">
+				<!-- Cột 1: Logo & Giới thiệu -->
+                <div class="col-span-1 md:col-span-1">
+                    <div class="bg-white/95 inline-block p-2 rounded-lg cursor-pointer mb-4" onclick="navigateTo('index')">
+                        <img src="logo.jpg" alt="AK Architecture Logo" class="h-10 w-auto mix-blend-multiply">
+                    </div>
+                    <p class="mt-2 text-gray-400 text-sm">Kiến tạo những công trình chất lượng, bền vững và an toàn tuyệt đối cho cộng đồng và xã hội.</p>
+                </div>
+				
+				<!-- Cột 2: Liên kết -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 uppercase border-l-4 border-primary pl-3">Liên kết</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><button onclick="navigateTo('index')" class="hover:text-white transition-colors">Trang chủ</button></li>
+                        <li><button onclick="navigateTo('about')" class="hover:text-white transition-colors">Giới thiệu</button></li>
+                        <li><button onclick="navigateTo('services')" class="hover:text-white transition-colors">Dịch vụ</button></li>
+                        <li><button onclick="navigateTo('portfolio')" class="hover:text-white transition-colors">Công trình</button></li>
+                    </ul>
+                </div>
+				
+				<!-- Cột 3: Dịch vụ Xây dựng -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 uppercase border-l-4 border-primary pl-3">Dịch vụ Xây dựng</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Thiết kế Kiến trúc</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Thi công Phần thô</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Xây nhà Trọn gói</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Cải tạo & Sửa chữa</a></li>
+                    </ul>
+                </div>
+				
+				<!-- Cột 4: Dịch vụ Nội thất -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 uppercase border-l-4 border-primary pl-3">Dịch vụ</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Thiết kế Kiến trúc</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Thiết kế Nội thất</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Thi công Trọn gói</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Sản xuất Đồ gỗ</a></li>
+                    </ul>
+                </div>
+				
+				<!-- Cột 5: Kết nối (Mạng xã hội) - Đưa lên cùng hàng -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 uppercase border-l-4 border-primary pl-3">Kết nối</h4>
+                    <div class="flex space-x-4">
+                        <!-- Facebook Icon -->
+                        <a href="https://www.facebook.com/akdbvn" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-primary transition-colors" title="Fanpage Facebook">
+                            <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"></path></svg>
+                        </a>
+						
+                        <!-- LinkedIn Icon -->
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 pt-8 border-t border-gray-800 text-sm text-gray-400 text-center flex flex-col md:flex-row justify-between items-center">
+                <p>&copy; 2026 AKDB Agency. Đã đăng ký bản quyền.</p>
+                <p class="mt-2 md:mt-0">Thiết kế bằng canvas.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT CHO LOGIC SINGLE PAGE APP -->
+    <script>
+        // Hàm chuyển "Trang" (chuyển đổi các Section)
+        function navigateTo(pageId) {
+            // 1. Ẩn tất cả các trang
+            const pages = document.querySelectorAll('.page-section');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('fade-in'); // Reset animation
+            });
+
+            // 2. Hiện trang được yêu cầu
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                // Trigger lại animation bằng cách setTimeout cực nhỏ
+                setTimeout(() => {
+                    targetPage.classList.add('fade-in');
+                }, 10);
+            }
+
+            // 3. Cuộn lên đầu trang mượt mà
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 4. Cập nhật trạng thái Active trên Menu Navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                // Đặt lại màu mặc định
+                link.classList.remove('text-primary', 'font-bold');
+                link.classList.add('text-gray-300');
+                
+                // Active link hiện tại
+                if (link.getAttribute('data-target') === pageId) {
+                    link.classList.remove('text-gray-300');
+                    link.classList.add('text-primary', 'font-bold');
+                }
+            });
+
+            // Lưu lịch sử (tùy chọn, để nút Back của trình duyệt hoạt động cơ bản)
+            if(window.history.pushState) {
+                window.history.pushState({pageId: pageId}, null, `#${pageId}`);
+            }
+        }
+
+        // Script xử lý Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+
+        function toggleMobileMenu() {
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+            }
+        }
+
+        // Xử lý khi người dùng ấn nút Back trên trình duyệt
+        window.addEventListener('popstate', function(event) {
+            if (event.state && event.state.pageId) {
+                navigateTo(event.state.pageId);
+            } else {
+                // Trở về trang chủ mặc định nếu không có state
+                navigateTo('index');
+            }
+        });
+
+        // Khởi tạo trang chủ khi load xong
+        document.addEventListener('DOMContentLoaded', () => {
+            // Kiểm tra hash trên URL (ví dụ: truy cập link site.com/#about)
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                navigateTo(hash);
+            } else {
+                navigateTo('index');
+            }
+        });
+    </script>
+</body>
+</html>
